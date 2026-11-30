@@ -93,17 +93,21 @@ test('the body is the one the Reduck node sends', () => {
 		'args.q': '={{ $json.q }}',
 		'args.n': '={{ 5 }}',
 		'args.all': '={{ true }}',
-		browser: 'extension',
+		browser: 'device',
 		wait_seconds: '={{ 55 }}',
 	});
 	const managed = toHttp(
 		workflowOf(node({ browser: 'managed', deviceId: 'ignored', options: { country: ' FR ' } })),
 	).workflow;
-	assert.deepEqual(fields(managed), { country: 'FR', wait_seconds: '={{ 55 }}' });
+	assert.deepEqual(fields(managed), { browser: 'cloud', country: 'FR', wait_seconds: '={{ 55 }}' });
 	const region = toHttp(
 		workflowOf(node({ browser: 'managed', options: { region: 'us-east-1' } })),
 	).workflow;
-	assert.deepEqual(fields(region), { region: 'us-east-1', wait_seconds: '={{ 55 }}' });
+	assert.deepEqual(fields(region), {
+		browser: 'cloud',
+		region: 'us-east-1',
+		wait_seconds: '={{ 55 }}',
+	});
 	const device = toHttp(
 		workflowOf(node({ deviceId: '3f1c0b1e-0000-4000-8000-000000000000' })),
 	).workflow;
@@ -172,7 +176,7 @@ const run = {
 	finished_at: 'f',
 	external_message: null,
 	script: { handle: 'reduck', host: 'example.com', slug: 'ping' },
-	browser: { type: 'managed' },
+	browser: { type: 'cloud' },
 };
 const failed = {
 	...run,
