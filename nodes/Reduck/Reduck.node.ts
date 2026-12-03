@@ -321,7 +321,7 @@ async function runBatch(ctx: IExecuteFunctions, items: ItemRun[]): Promise<Array
 		// script).
 		const apiError = error instanceof NodeApiError ? error : new NodeApiError(ctx.getNode(), error as JsonObject);
 		const failure =
-			'browser' in items[0].target && apiError.httpCode === '409' && apiError.message.startsWith('Multiple ')
+			items[0].target.browser === 'device' && apiError.httpCode === '409' && apiError.message.startsWith('Multiple ')
 				? new NodeOperationError(ctx.getNode(), apiError.message, { description: 'Choose your browser by name in Device.' })
 				: apiError;
 		return items.map(() => failure);
