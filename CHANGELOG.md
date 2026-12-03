@@ -2,7 +2,13 @@
 
 All notable changes to this project will be documented in this file. Dates are displayed in UTC.
 
+#### [0.3.0](https://github.com/reduck-ai/n8n-nodes-reduck/compare/0.2.40...0.3.0)
+
+- feat!: the node names the browser cloud or device to the API [`#14`](https://github.com/reduck-ai/n8n-nodes-reduck/pull/14)
+
 #### [0.2.40](https://github.com/reduck-ai/n8n-nodes-reduck/compare/0.2.39...0.2.40)
+
+> 12 November 2026
 
 - fix: one failed request fails only its own items [`d3d9d0e`](https://github.com/reduck-ai/n8n-nodes-reduck/commit/d3d9d0ea88a147fef68ebc751d2526bbfaf4ab0d)
 
