@@ -153,8 +153,9 @@ export async function getHandles(this: ILoadOptionsFunctions): Promise<INodeProp
 	];
 }
 
-// The API's own name for the account's paired browser, sent as the run's `browser`: the API picks
-// it, and refuses by name when there is none or several, listing them.
+// The value a workflow saves for the account's paired browser, as the Browser and the Device
+// parameters. The run names it to the API as `browser: 'device'`: the API picks it, and refuses by
+// name when there is none or several, listing them. Saved workflows hold this value, so it stays.
 export const PAIRED_BROWSER = 'extension';
 
 // The paired browsers a run can use: the API's own pick, or one of them by name.

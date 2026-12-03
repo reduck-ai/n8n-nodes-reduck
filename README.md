@@ -35,11 +35,11 @@ A script runs in a browser. You choose which one in the node's **Browser** field
 
 - **Your paired browser**: your own Chrome, with the Reduck extension. The script uses your
   sessions, so it is signed in where you are. Chrome must be open.
-- **A Reduck managed browser**: a browser in the Reduck cloud. It runs 24/7 without your
+- **A Reduck cloud browser**: a browser in the Reduck cloud. It runs 24/7 without your
   computer.
 
 > [!NOTE]
-> A managed browser does not store any credentials and starts fresh, so it can only read public pages. The node does not run a script that requires login on it. We will provide cookie storage and reuse soon to allow to run scripts with managed browsers.
+> A cloud browser does not store any credentials and starts fresh, so it can only read public pages. The node does not run a script that requires login on it. We will provide cookie storage and reuse soon to allow to run scripts with cloud browsers.
 
 To choose between the two, see the [FAQ](#faq).
 
@@ -50,7 +50,7 @@ To choose between the two, see the [FAQ](#faq).
 - A [Reduck account](https://reduck.ai/#signin).
 - The [Reduck extension](https://chromewebstore.google.com/detail/reduck/koccidjchcojlmgkdhibpgjbnhcoopio),
   paired with your account (see [pairing](https://docs.reduck.ai/#quick-start)). Scripts run on
-  this browser by default. To run without it, set **Browser** to **Managed Browser**.
+  this browser by default. To run without it, set **Browser** to **Cloud Browser**.
 
 ## Quick start
 
@@ -73,10 +73,10 @@ Reduck is a verified node, so n8n Cloud can install it from the editor.
 
 4. **Run a script.** In **Script**, search `ai overview` and select **Get Google AI Overview**.
    In **query**, type a search, for example `best crm for small business`. In **Browser**,
-   select **Managed Browser** if your extension is not paired. Then select **Execute step**.
+   select **Cloud Browser** if your extension is not paired. Then select **Execute step**.
    `result` holds the overview's answer and the pages it cites:
 
-   ![The Reduck node after Execute step on a managed browser: the run succeeded, and result holds the overview's answer](https://raw.githubusercontent.com/reduck-ai/n8n-nodes-reduck/main/images/cloud-run.png)
+   ![The Reduck node after Execute step on a cloud browser: the run succeeded, and result holds the overview's answer](https://raw.githubusercontent.com/reduck-ai/n8n-nodes-reduck/main/images/cloud-run.png)
 
 ### CLI
 
@@ -97,7 +97,7 @@ Reduck is a verified node, so n8n Cloud can install it from the editor.
    ```
 
 3. **Import and publish the workflow.** It answers a webhook with the Google AI Overview for a
-   search. It runs on a Reduck managed browser, so you do not need the extension:
+   search. It runs on a Reduck cloud browser, so you do not need the extension:
 
    ```bash
    curl -sO https://raw.githubusercontent.com/reduck-ai/n8n-nodes-reduck/main/examples/google-ai-overview-webhook.json
@@ -170,9 +170,9 @@ you.
 ## FAQ
 
 <details>
-<summary>Paired browser or managed browser?</summary>
+<summary>Paired browser or cloud browser?</summary>
 
-|              | Paired browser                  | Managed browser                                |
+|              | Paired browser                  | Cloud browser                                |
 | ------------ | ------------------------------- | ---------------------------------------------- |
 | Volume       | Under ~100 script runs per hour | Deployment at scale                            |
 | Cost         | Cheaper                         | More expensive                                 |
@@ -180,7 +180,7 @@ you.
 | Availability | Needs your browser open         | 24/7                                           |
 | Network      | Your connection                 | Datacenter, or a home address per **Country**  |
 
-If a site refuses the managed browser, set **Country** in **Options**: the browser then connects from a home
+If a site refuses the cloud browser, set **Country** in **Options**: the browser then connects from a home
 address in that country, not from a datacenter.
 
 </details>
