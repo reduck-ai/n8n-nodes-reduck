@@ -6,6 +6,7 @@ import {
 	type ILoadOptionsFunctions,
 	type JsonObject,
 } from 'n8n-workflow';
+import type { ApiVersion, GetMeResponse } from '@reduck-ai/sdk';
 
 type Ctx = IExecuteFunctions | ILoadOptionsFunctions;
 
@@ -15,6 +16,12 @@ export async function reduckUrl(ctx: Ctx): Promise<string> {
 	const { url } = await ctx.getCredentials<{ url?: string }>('reduckApi');
 	return (url || 'https://reduck.ai').replace(/\/+$/, '');
 }
+
+// The API version whose shapes this package reads: the API answers in them, also after a later
+// change to a route. Typed by the SDK so that a build fails once the API no longer offers it;
+// written here because the package has no runtime dependency. Raise it only with the code that
+// reads the shapes of the later version.
+const API_VERSION: ApiVersion = '2026-12-11';
 
 // The one place this package calls Reduck. The credential adds the API key or the OAuth token; the
 // User-Agent is how Reduck tells a run of this node from another REST call.
@@ -29,7 +36,7 @@ export async function reduckRequest<T>(
 		return (await ctx.helpers.httpRequestWithAuthentication.call(ctx, 'reduckApi', {
 			method,
 			url,
-			headers: { 'User-Agent': 'n8n-nodes-reduck' },
+			headers: { 'User-Agent': 'n8n-nodes-reduck', 'Reduck-Version': API_VERSION },
 			json: true,
 			...options,
 		})) as T;
@@ -63,7 +70,7 @@ export async function parseScriptAddress(
 		if (!handle && !ownHandles.has(ctx))
 			ownHandles.set(
 				ctx,
-				reduckRequest<{ handle: string | null }>(ctx, 'GET', '/api/me').then((me) => me.handle ?? ''),
+				reduckRequest<GetMeResponse>(ctx, 'GET', '/api/me').then((me) => me.handle ?? ''),
 			);
 		parts.unshift(handle || ((await ownHandles.get(ctx)) ?? ''));
 	}
@@ -75,16 +82,7 @@ export async function parseScriptAddress(
 export const scriptPath = ({ handle, host, slug }: { handle: string; host: string; slug: string }) =>
 	`/api/scripts/${[handle, host, slug].map(encodeURIComponent).join('/')}`;
 
-// The parts of a run this package reads (GET /api/runs/{run_id} answers more).
-export interface Run {
-	id: string;
-	status: 'queued' | 'running' | 'success' | 'error' | 'cancelled';
-	result: { result: unknown } | { error: string } | null;
-	started_at: string;
-	finished_at: string | null;
-	/** What the user can do about a failure, when Reduck knows. */
-	external_message: string | null;
-	/** Null when the script was deleted. */
-	script: { handle: string; host: string; slug: string } | null;
-	[key: string]: unknown;
-}
+// The types of the API's answers are those of @reduck-ai/sdk, a type-only devDependency: the
+// package ships with no runtime dependency, as n8n's verified nodes must, and a change of the
+// API's contract fails its build.
+export type { Run } from '@reduck-ai/sdk';
