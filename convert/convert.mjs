@@ -31,6 +31,8 @@ const CODE_TYPE = 'n8n-nodes-base.code';
 // An API key, whatever the Reduck node used: n8n's own OAuth2 credential keeps dynamic client
 // registration off, so it cannot register with Reduck.
 const AUTH_TYPE = 'httpHeaderAuth';
+// The value a Reduck node saves for the paired browser (`managed` is the cloud browser). The API
+// names them `device` and `cloud`.
 const PAIRED_BROWSER = 'extension';
 // How long the run request waits for the run (wait_seconds): the longest wait the API takes
 // (RUN_WAIT_SECONDS.max in the app). A longer run fails here, where the Reduck node reads it again
@@ -58,7 +60,7 @@ function reduckKind(node) {
 }
 
 // The parameters the Reduck node runs with: each one as it is saved, or its default (n8n saves no
-// parameter that equals its default). A deviceId of '' is the managed browser.
+// parameter that equals its default). A deviceId of '' is the cloud browser.
 function reduckSettings(node) {
 	const p = node.parameters ?? {};
 	const browser = p.browser ?? PAIRED_BROWSER;
@@ -110,9 +112,10 @@ function bodyFields(s) {
 	const fields = Object.entries(s.args)
 		.filter(([, value]) => value !== null && value !== undefined && value !== '')
 		.map(([key, value]) => ({ name: `args.${key}`, value: toField(value) }));
-	if (s.deviceId === PAIRED_BROWSER) fields.push({ name: 'browser', value: PAIRED_BROWSER });
+	if (s.deviceId === PAIRED_BROWSER) fields.push({ name: 'browser', value: 'device' });
 	else if (s.deviceId) fields.push({ name: 'device_id', value: s.deviceId });
 	else {
+		fields.push({ name: 'browser', value: 'cloud' });
 		if (s.region) fields.push({ name: 'region', value: s.region });
 		const country = isExpression(s.country) ? s.country : s.country.trim();
 		if (country) fields.push({ name: 'country', value: country });
@@ -238,7 +241,12 @@ function fromPair(request, output, type, credential) {
 			.filter(([name]) => name.startsWith('args.'))
 			.map(([name, value]) => [name.slice('args.'.length), fromField(value)]),
 	);
-	const deviceId = fields.browser ?? fields.device_id ?? '';
+	// `device` is the paired browser and `cloud` the cloud one; a request converted before names
+	// them `extension` and `managed` (or nothing).
+	const deviceId =
+		fields.browser === 'device' || fields.browser === 'extension'
+			? PAIRED_BROWSER
+			: (fields.device_id ?? '');
 	const [x, y] = output.position;
 	const node = {
 		id: output.id,

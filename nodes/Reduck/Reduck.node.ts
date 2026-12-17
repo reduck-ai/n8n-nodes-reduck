@@ -18,10 +18,10 @@ const POLL_MS = 2000;
 // Above the longest a run takes on Reduck: 16 minutes queued, then 15 held (the MCP's
 // admission.ts). A run still open after it is one Reduck lost.
 const MAX_WAIT_MINUTES = 32;
-// The managed browser's budget, and 10 runs of 3 minutes on a 2-slot device still start inside the
+// The cloud browser's budget, and 10 runs of 3 minutes on a 2-slot device still start inside the
 // queue's 16-minute wait.
 const BATCH = 10;
-// A site refuses about 1 managed run in 3 at random (Reddit's captcha): 3 more tries miss 1 in 81.
+// A site refuses about 1 cloud run in 3 at random (Reddit's captcha): 3 more tries miss 1 in 81.
 const RETRIES = 3;
 
 // One input item's run: its place in the output, its script, where it runs, and whether its script
@@ -131,8 +131,8 @@ export class Reduck implements INodeType {
 				},
 				displayOptions: { hide: { script: [''] } },
 			},
-			// The browser comes first, as the API's `browser`, then what fits it: the device, or the
-			// managed browser's options.
+			// The browser comes first, then what fits it: the device, or the cloud browser's options.
+			// The values are the ones workflows save: `managed` is the cloud browser.
 			{
 				displayName: 'Browser',
 				name: 'browser',
@@ -144,7 +144,7 @@ export class Reduck implements INodeType {
 						description: 'Your Chrome with the Reduck extension. Chrome must be open.',
 					},
 					{
-						name: 'Managed Browser',
+						name: 'Cloud Browser',
 						value: 'managed',
 						description: 'A browser that Reduck hosts. It runs without your computer.',
 					},
@@ -184,7 +184,7 @@ export class Reduck implements INodeType {
 						],
 						default: 'eu-central-1',
 						description:
-							'The datacenter of the managed browser: Europe (Frankfurt) by default. Choose the one nearest to the site.',
+							'The datacenter of the cloud browser: Europe (Frankfurt) by default. Choose the one nearest to the site.',
 					},
 					{
 						displayName: 'Country',
@@ -194,7 +194,7 @@ export class Reduck implements INodeType {
 						default: '',
 						placeholder: 'e.g. FR',
 						description:
-							'The ISO 3166 alpha-2 code of the country the managed browser connects to the site from, through a residential proxy. Use it for a site that changes by country. Leave it empty to connect from the datacenter.',
+							'The ISO 3166 alpha-2 code of the country the cloud browser connects to the site from, through a residential proxy. Use it for a site that changes by country. Leave it empty to connect from the datacenter.',
 					},
 					{
 						displayName: 'Retries',
@@ -321,7 +321,7 @@ async function runBatch(ctx: IExecuteFunctions, items: ItemRun[]): Promise<Array
 		// script).
 		const apiError = error instanceof NodeApiError ? error : new NodeApiError(ctx.getNode(), error as JsonObject);
 		const failure =
-			'browser' in items[0].target && apiError.httpCode === '409' && apiError.message.startsWith('Multiple ')
+			items[0].target.browser === 'device' && apiError.httpCode === '409' && apiError.message.startsWith('Multiple ')
 				? new NodeOperationError(ctx.getNode(), apiError.message, { description: 'Choose your browser by name in Device.' })
 				: apiError;
 		return items.map(() => failure);
@@ -377,9 +377,9 @@ async function itemRunOf(
 		versions.set(address, reduckRequest<Script>(ctx, 'GET', scriptPath(script)).then((s) => s.current_version));
 	const version = await versions.get(address);
 	const managed = ctx.getNodeParameter('browser', i) === 'managed';
-	// A managed browser has no sign-in yet, so a script that needs one fails there.
+	// A cloud browser has no sign-in yet, so a script that needs one fails there.
 	if (managed && version?.logged_in)
-		throw new NodeOperationError(ctx.getNode(), 'Managed runs are not supported yet for scripts that require login', {
+		throw new NodeOperationError(ctx.getNode(), 'Cloud runs are not supported yet for scripts that require login', {
 			itemIndex: i,
 			description: 'Run it on a paired browser instead.',
 		});
@@ -389,11 +389,15 @@ async function itemRunOf(
 	return {
 		i,
 		script: { ...script, args, ...(Object.keys(files).length ? { files } : {}) },
-		// A paired browser, or the managed one with its options: never a mix the API refuses.
+		// A paired browser, or the cloud one with its options: never a mix the API refuses.
 		target: managed
-			? { ...(region ? { region } : {}), ...(country.trim() ? { country: country.trim() } : {}) }
+			? {
+					browser: 'cloud',
+					...(region ? { region } : {}),
+					...(country.trim() ? { country: country.trim() } : {}),
+				}
 			: deviceId === PAIRED_BROWSER
-				? { browser: PAIRED_BROWSER }
+				? { browser: 'device' }
 				: { device_id: deviceId },
 		// Declared by the script's author: `undetermined` may write, so it never runs twice.
 		readOnly: version?.side_effects === 'none',
