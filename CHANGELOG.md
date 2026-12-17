@@ -2,7 +2,13 @@
 
 All notable changes to this project will be documented in this file. Dates are displayed in UTC.
 
+#### [0.3.1](https://github.com/reduck-ai/n8n-nodes-reduck/compare/0.3.0...0.3.1)
+
+- feat: @reduck-ai/sdk 5 for the API's types, Reduck-Version on each request, and Device lists only browsers [`#16`](https://github.com/reduck-ai/n8n-nodes-reduck/pull/16)
+
 #### [0.3.0](https://github.com/reduck-ai/n8n-nodes-reduck/compare/0.2.40...0.3.0)
+
+> 3 December 2026
 
 - feat!: the node names the browser cloud or device to the API [`#14`](https://github.com/reduck-ai/n8n-nodes-reduck/pull/14)
 
