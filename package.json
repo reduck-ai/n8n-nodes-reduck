@@ -46,7 +46,7 @@
 		]
 	},
 	"devDependencies": {
-		"@n8n/node-cli": "0.54.4",
+		"@n8n/node-cli": "1.7.2",
 		"@reduck-ai/sdk": "5.0.0",
 		"eslint": "9.32.0",
 		"prettier": "3.6.2",
