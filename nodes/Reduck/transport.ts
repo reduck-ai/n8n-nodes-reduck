@@ -6,7 +6,7 @@ import {
 	type ILoadOptionsFunctions,
 	type JsonObject,
 } from 'n8n-workflow';
-import type { GetMeResponse } from '@reduck-ai/sdk';
+import type { ApiVersion, GetMeResponse } from '@reduck-ai/sdk';
 
 type Ctx = IExecuteFunctions | ILoadOptionsFunctions;
 
@@ -16,6 +16,12 @@ export async function reduckUrl(ctx: Ctx): Promise<string> {
 	const { url } = await ctx.getCredentials<{ url?: string }>('reduckApi');
 	return (url || 'https://reduck.ai').replace(/\/+$/, '');
 }
+
+// The API version whose shapes this package reads: the API answers in them, also after a later
+// change to a route. Typed by the SDK so that a build fails once the API no longer offers it;
+// written here because the package has no runtime dependency. Raise it only with the code that
+// reads the shapes of the later version.
+const API_VERSION: ApiVersion = '2026-12-11';
 
 // The one place this package calls Reduck. The credential adds the API key or the OAuth token; the
 // User-Agent is how Reduck tells a run of this node from another REST call.
@@ -30,7 +36,7 @@ export async function reduckRequest<T>(
 		return (await ctx.helpers.httpRequestWithAuthentication.call(ctx, 'reduckApi', {
 			method,
 			url,
-			headers: { 'User-Agent': 'n8n-nodes-reduck' },
+			headers: { 'User-Agent': 'n8n-nodes-reduck', 'Reduck-Version': API_VERSION },
 			json: true,
 			...options,
 		})) as T;

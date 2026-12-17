@@ -151,7 +151,8 @@ export const PAIRED_BROWSER = 'extension';
 
 // The paired browsers a run can use: the API's own pick, or one of them by name.
 export async function getDevices(this: ILoadOptionsFunctions): Promise<INodePropertyOptions[]> {
-	const devices = await reduckRequest<ListDevicesResponse>(this, 'GET', '/api/devices');
+	// A phone carries a cloud browser's traffic but runs no script: only browsers.
+	const devices = await reduckRequest<ListDevicesResponse>(this, 'GET', '/api/devices', { qs: { kind: 'browser' } });
 	return [
 		{
 			name: 'Default',
